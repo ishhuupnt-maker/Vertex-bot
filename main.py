@@ -28,6 +28,12 @@ async def button_click(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await context.bot.send_invoice(chat_id=query.message.chat_id, title=p["title"], description=p["desc"], payload=f"vertex_{key}", provider_token="", currency="XTR", prices=prices, start_parameter=f"vertex_{key}")
 
 async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.pre_checkout_query.answer(ok=True)
+        q = update.pre_checkout_query
+    prod = q.invoice_payload.replace("order_", "").replace("buy_", "")
+    expected = PRODUCTS.get(prod, {}).get("stars", 0)
+    if q.total_amount != expected:
+        await q.answer(ok=False, error_message="Galat Payment! Sahi Stars se hi buy hoga.")
+        return
+    await q.answer(ok=True)
 
 async def success(update: Update
